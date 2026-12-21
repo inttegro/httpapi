@@ -138,6 +138,9 @@ type SessionAudit struct {
 	// ServiceAuthDecisionID links to the service-auth verification decision.
 	ServiceAuthDecisionID string `json:"service_auth_decision_id,omitempty"`
 
+	// ServiceAuthMethod records the exact HTTP method authorized by the assertion.
+	ServiceAuthMethod string `json:"service_auth_method,omitempty"`
+
 	// ServiceAuthRoute records the route authorized by the service assertion.
 	ServiceAuthRoute string `json:"service_auth_route,omitempty"`
 
@@ -152,6 +155,12 @@ type SessionAudit struct {
 
 	// OrganizationID records the organization boundary for the session.
 	OrganizationID string `json:"organization_id,omitempty"`
+
+	// PrincipalType identifies the service principal class.
+	PrincipalType string `json:"principal_type,omitempty"`
+
+	// WorkloadID identifies the workload represented by the principal.
+	WorkloadID string `json:"workload_id,omitempty"`
 
 	// Audience records the intended audience.
 	Audience string `json:"audience,omitempty"`
@@ -205,11 +214,14 @@ func SessionAuditFor(s *Session) *SessionAudit {
 		ServiceAuthKeyID:             s.ServiceAuthKeyID,
 		ServiceAuthSignatureHash:     s.ServiceAuthSignatureHash,
 		ServiceAuthDecisionID:        s.ServiceAuthDecisionID,
+		ServiceAuthMethod:            s.ServiceAuthMethod,
 		ServiceAuthRoute:             s.ServiceAuthRoute,
 		ServiceAuthAction:            s.ServiceAuthAction,
 		SubjectUserID:                s.SubjectUserID,
 		SubjectMemberID:              s.SubjectMemberID,
 		OrganizationID:               s.OrganizationID,
+		PrincipalType:                s.PrincipalType,
+		WorkloadID:                   s.WorkloadID,
 		Audience:                     s.Audience,
 		Scopes:                       append([]string(nil), s.Scopes...),
 		Intent:                       s.Intent,

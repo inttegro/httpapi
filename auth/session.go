@@ -119,6 +119,9 @@ type Session struct {
 	// record held by the authenticator.
 	ServiceAuthDecisionID string `json:"service_auth_decision_id,omitempty"`
 
+	// ServiceAuthMethod records the exact HTTP method bound by the service assertion.
+	ServiceAuthMethod string `json:"service_auth_method,omitempty"`
+
 	// ServiceAuthRoute is the route or endpoint name the service assertion was
 	// scoped to, when the authenticator provides that detail.
 	ServiceAuthRoute string `json:"service_auth_route,omitempty"`
@@ -136,6 +139,12 @@ type Session struct {
 
 	// OrganizationID is the organization boundary for the session.
 	OrganizationID string `json:"organization_id,omitempty"`
+
+	// PrincipalType identifies the service principal class, such as workload.
+	PrincipalType string `json:"principal_type,omitempty"`
+
+	// WorkloadID identifies the exact workload represented by a workload principal.
+	WorkloadID string `json:"workload_id,omitempty"`
 
 	// Audience is the intended audience for the credential or session.
 	Audience string `json:"audience,omitempty"`
