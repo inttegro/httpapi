@@ -50,11 +50,15 @@ func (shape *DiscriminatedObjectShape[T]) Variant(
 		panic("httpapi/param: discriminator variant shape must be an object")
 	}
 
-	shape.variants = append(shape.variants, discriminatedObjectVariant[T]{
-		value: value,
-		shape: variantShape,
-	})
-	shape.variantByValue = nil
+	if shape.variantByValue == nil {
+		shape.variantByValue = make(map[string]discriminatedObjectVariant[T])
+	}
+	if _, ok := shape.variantByValue[value]; ok {
+		panic(fmt.Sprintf("httpapi/param: duplicate discriminator variant %q", value))
+	}
+	variant := discriminatedObjectVariant[T]{value: value, shape: variantShape}
+	shape.variants = append(shape.variants, variant)
+	shape.variantByValue[value] = variant
 	return shape
 }
 
@@ -122,20 +126,6 @@ func (shape *DiscriminatedObjectShape[T]) wireType() Type {
 func (shape *DiscriminatedObjectShape[T]) normalize() {
 	if len(shape.variants) == 0 {
 		panic("httpapi/param: discriminator requires at least one variant")
-	}
-	if shape.variantByValue != nil {
-		return
-	}
-
-	shape.variantByValue = make(map[string]discriminatedObjectVariant[T], len(shape.variants))
-	for _, variant := range shape.variants {
-		if _, ok := shape.variantByValue[variant.value]; ok {
-			panic(fmt.Sprintf(
-				"httpapi/param: duplicate discriminator variant %q",
-				variant.value,
-			))
-		}
-		shape.variantByValue[variant.value] = variant
 	}
 }
 

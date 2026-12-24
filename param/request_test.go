@@ -6,6 +6,7 @@ import (
 	"io"
 	"reflect"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -215,6 +216,27 @@ func TestParameterParserCanChangeShapeType(t *testing.T) {
 	if got != "cus_123" {
 		t.Fatalf("customer ID = %q", got)
 	}
+}
+
+func TestConcurrentParseAndDescribeSharedRequest(t *testing.T) {
+	request := discriminatedRequestParser()
+	var workers sync.WaitGroup
+	start := make(chan struct{})
+	for range 12 {
+		workers.Go(func() {
+			<-start
+			for range 40 {
+				got, err := request.Parse(`{"item":{"type":"product","name":"Book"}}`)
+				if err != nil || got.Item.Name != "Book" {
+					t.Errorf("concurrent parse = %#v, error = %v", got, err)
+					return
+				}
+				request.Describe()
+			}
+		})
+	}
+	close(start)
+	workers.Wait()
 }
 
 func TestRequestParseDiscriminatedObject(t *testing.T) {

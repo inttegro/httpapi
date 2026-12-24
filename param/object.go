@@ -99,6 +99,16 @@ func (def *objectDef[T]) addAcceptedParam(parameter AcceptedParam) {
 	if parameter == nil {
 		panic("httpapi/param: parameter is required")
 	}
+	// Requests share a definition. Populate its lookup during declaration so
+	// parsing and describing the same contract concurrently are read-only.
+	if def.names == nil {
+		def.names = make(map[string]AcceptedParam)
+	}
+	name := parameter.paramName()
+	if _, ok := def.names[name]; ok {
+		panic(fmt.Sprintf("httpapi/param: duplicate parameter %q", name))
+	}
+	def.names[name] = parameter
 	def.params = append(def.params, parameter)
 }
 
@@ -110,14 +120,6 @@ func (def *objectDef[T]) addRule(rule rule) {
 }
 
 func (def *objectDef[T]) normalize() {
-	def.names = make(map[string]AcceptedParam, len(def.params))
-	for _, parameter := range def.params {
-		name := parameter.paramName()
-		if _, ok := def.names[name]; ok {
-			panic(fmt.Sprintf("httpapi/param: duplicate parameter %q", name))
-		}
-		def.names[name] = parameter
-	}
 	for _, rule := range def.rules {
 		for _, name := range rule.names() {
 			if _, ok := def.names[name]; !ok {
